@@ -6,7 +6,7 @@
 [![Angular](https://img.shields.io/badge/Angular-21%2B-red.svg)](https://angular.dev)
 [![License](https://img.shields.io/npm/l/ng-hub-ui-metrics.svg)](LICENSE)
 
-Visualizaciones de valores de solo lectura para Angular 21+ — una barra de **progreso** lineal, un **medidor** graduado y un **anillo** circular (gauge) — reunidos en una única librería standalone basada en señales. Su única dependencia en tiempo de ejecución es `ng-hub-ui-utils` (peer obligatoria, donde vive el resolutor de acentos compartido); cada color y dimensión es una propiedad personalizada CSS `--hub-*` derivada de los tokens compartidos del sistema de diseño.
+Visualizaciones de valores de solo lectura para Angular 21+ — una barra de **progreso** lineal, un **medidor** graduado un **anillo** circular (gauge) y una tendencia en línea (**sparkline**) — reunidos en una única librería standalone basada en señales. Su única dependencia en tiempo de ejecución es `ng-hub-ui-utils` (peer obligatoria, donde vive el resolutor de acentos compartido); cada color y dimensión es una propiedad personalizada CSS `--hub-*` derivada de los tokens compartidos del sistema de diseño.
 
 ## Documentación y ejemplos en vivo
 
@@ -77,17 +77,19 @@ npm install ng-hub-ui-metrics ng-hub-ui-utils
 ### 2. Importa los componentes standalone
 
 ```typescript
-import { HubProgressComponent, HubMeterComponent, HubRingComponent } from 'ng-hub-ui-metrics';
+import { HubProgressComponent, HubMeterComponent, HubRingComponent, HubSparklineComponent } from 'ng-hub-ui-metrics';
 
 @Component({
     standalone: true,
-    imports: [HubProgressComponent, HubMeterComponent, HubRingComponent],
+    imports: [HubProgressComponent, HubMeterComponent, HubRingComponent, HubSparklineComponent],
     template: `
         <hub-progress [value]="72" label="Subida" [showValue]="true" color="info" />
 
         <hub-meter [value]="0.82" [low]="0.3" [high]="0.7" [optimum]="0.9" />
 
         <hub-ring [value]="0.86" [thresholds]="{ low: 0.4, high: 0.75 }">Puntuación</hub-ring>
+
+        <hub-sparkline [values]="[120, 132, 128, 150, 171, 165, 190]" showChange label="Visitas" />
     `
 })
 export class DashboardComponent {}
@@ -99,8 +101,8 @@ export class DashboardComponent {}
 
 `ng-hub-ui-metrics` cubre un hueco habitual en los cuadros de mando: las
 visualizaciones de valores de solo lectura que cada aplicación reimplementa a
-mano. Los tres primitivos cubren las formas recurrentes —una barra lineal, un
-medidor graduado y un anillo circular— con una estética coherente basada en
+mano. Los cuatro primitivos cubren las formas recurrentes —una barra lineal, un
+medidor graduado, un anillo circular y una tendencia en línea— con una estética coherente basada en
 tokens y un contrato ARIA correcto, para pagar la ceremonia una sola vez.
 
 ## 🎯 Componentes
@@ -152,6 +154,29 @@ opcional proyectado mediante `<ng-content>`. Rol de host `meter`.
 | `showValue` | `boolean` | `true` | Muestra el porcentaje redondeado en el centro. |
 | `label` | `string` | `''` | Etiqueta accesible (`aria-label`). Ni el rótulo ni el porcentaje pueden nombrar un `role="meter"`, así que defínela. |
 
+### `<hub-sparkline>` — tendencia en línea
+
+Una serie corta dibujada como línea o barras SVG, con el último valor resaltado y,
+si se pide, el cambio respecto al primero. El gráfico se oculta a la tecnología
+asistiva; el host es un único `role="img"` nombrado por una frase resumen, así que
+la tendencia nunca depende del color. El indicador de cambio añade una flecha y un
+signo explícito.
+
+| Entrada | Tipo | Por defecto | Descripción |
+|---|---|---|---|
+| `values` | `readonly number[]` | `[]` | Serie a dibujar, del más antiguo al más reciente. Se ignoran las entradas no finitas. |
+| `labels` | `readonly string[]` | `[]` | Rótulo opcional por valor, mostrado como tooltip nativo de cada punto o barra. |
+| `type` | `'line' \| 'bar'` | `'line'` | Polilínea por los valores, o una barra por valor sobre una base en cero. |
+| `showChange` | `boolean` | `false` | Muestra junto al gráfico el cambio respecto al primer valor (flecha, signo y porcentaje). |
+| `lowerIsBetter` | `boolean` | `false` | Pinta una bajada con el color positivo y una subida con el negativo (tasa de error, tiempo de carga). |
+| `label` | `string` | `''` | Qué mide la serie; se antepone al resumen leído. |
+| `summaryLabel` | `string` | `'Trend: from {first} to {last}, {change}'` | Frase leída; se sustituyen `{first}`, `{last}` y `{change}`. La librería no trae traducciones: pasa tu propia frase traducida. Los números usan el `LOCALE_ID` de la aplicación. |
+
+El cambio es un porcentaje del primer valor, o la diferencia absoluta cuando el
+primer valor es `0`. La dirección se publica como clase del host (`hub-sparkline--up`
+/ `--down` / `--flat`) y la lectura semántica como `hub-sparkline--positive` /
+`--negative` / `--neutral`.
+
 ---
 
 ## 🎨 Estilos
@@ -197,6 +222,21 @@ para tintes semánticos puntuales.
 | `--hub-ring-caption-color` | `--hub-sys-text-body` | Color del rótulo central. |
 | `--hub-ring-low-color` | `--hub-sys-color-danger` | Trazo por debajo del umbral bajo. |
 | `--hub-ring-high-color` | `--hub-sys-color-success` | Trazo en/por encima del umbral alto. |
+
+### `hub-sparkline`
+
+| Token | Por defecto | Descripción |
+|---|---|---|
+| `--hub-sparkline-width` | `6rem` | Ancho del gráfico. |
+| `--hub-sparkline-height` | `2rem` | Alto del gráfico. |
+| `--hub-sparkline-thickness` | `2px` | Grosor de la línea; el punto del último valor mide el triple. |
+| `--hub-sparkline-color` | `--hub-sys-color-primary` | Color de la línea. |
+| `--hub-sparkline-bar-color` | tinte del color de la línea | Barras anteriores a la última. |
+| `--hub-sparkline-highlight` | `--hub-sparkline-color` | Último punto o última barra. |
+| `--hub-sparkline-positive` | `--hub-sys-color-success` | Indicador de cambio cuando el movimiento es el bueno. |
+| `--hub-sparkline-negative` | `--hub-sys-color-danger` | Indicador de cambio cuando el movimiento es el malo. |
+| `--hub-sparkline-flat` | `--hub-sys-text-muted` | Indicador de cambio cuando primero y último son iguales. |
+| `--hub-sparkline-change-color` | `--hub-sparkline-flat` | Color resuelto del cambio; la clase de tono lo cambia por el positivo o el negativo. |
 
 ### Tematización Sass en una llamada
 

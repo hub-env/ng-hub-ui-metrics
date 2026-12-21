@@ -2,7 +2,7 @@
 
 This table details the functionalities of the `ng-hub-ui-metrics` library and indicates which ones are covered by interactive examples.
 
-The library ships three read-only primitives: `hub-progress` (linear bar), `hub-meter` (graded gauge) and `hub-ring` (circular gauge, `exportAs: hubGauge`).
+The library ships four read-only primitives: `hub-progress` (linear bar), `hub-meter` (graded gauge), `hub-ring` (circular gauge, `exportAs: hubGauge`) and `hub-sparkline` (inline trend).
 
 ## Progress (`hub-progress`)
 
@@ -56,6 +56,21 @@ The library ships three read-only primitives: `hub-progress` (linear bar), `hub-
 | | SVG hidden from assistive technology (`aria-hidden`) | ✅ |
 | **Motion** | `prefers-reduced-motion` drops the arc transition | ❌ |
 
+## Sparkline (`hub-sparkline`)
+
+| Category | Functionality | Example Covered |
+| :--- | :--- | :---: |
+| **Data** | Series drawn from `values`, non-finite entries ignored | ✅ |
+| | Per-point tooltips from `labels` | ✅ |
+| | Single value drawn as a lone highlighted point | ❌ |
+| **Appearance** | Line form and bar form (`type`) | ✅ |
+| | Last point or bar highlighted | ✅ |
+| | Change against the first value (`showChange`) with arrow, sign and percentage | ✅ |
+| | Semantic colour of the change, flipped by `lowerIsBetter` | ✅ |
+| **Accessibility** | `role="img"` named by the summary sentence (`summaryLabel`, `label`) | ✅ |
+| | No role or name when the series is empty | ❌ |
+| | Chart hidden from assistive technology (`aria-hidden`) | ✅ |
+
 ## Styling
 
 | Category | Functionality | Example Covered |
@@ -78,6 +93,9 @@ The library ships three read-only primitives: `hub-progress` (linear bar), `hub-
 | | `--hub-ring-caption-color` | ✅ |
 | | `--hub-ring-low-color` | ❌ |
 | | `--hub-ring-high-color` | ❌ |
+| **Sparkline tokens** | `--hub-sparkline-width` / `-height` / `-thickness` | ❌ |
+| | `--hub-sparkline-color` / `-bar-color` / `-highlight` | ❌ |
+| | `--hub-sparkline-positive` / `-negative` / `-flat` | ❌ |
 | **Sass** | `hub-metrics-theme()` mixin | ✅ |
 | **Structure** | BEM classes (`hub-progress__track`, `hub-meter__indicator`, `hub-ring__caption`) | ❌ |
 

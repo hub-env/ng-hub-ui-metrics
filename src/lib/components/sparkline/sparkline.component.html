@@ -1,0 +1,40 @@
+<svg class="hub-sparkline__svg" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+	@if (type() === 'line') {
+		@if (geometry().path) {
+			<path class="hub-sparkline__line" [attr.d]="geometry().path" />
+		}
+		@for (point of geometry().points; track $index) {
+			<path
+				class="hub-sparkline__point"
+				[class.hub-sparkline__point--last]="point.last"
+				[attr.d]="'M' + point.x + ' ' + point.y + 'l0.01 0'"
+			>
+				@if (point.title) {
+					<title>{{ point.title }}</title>
+				}
+			</path>
+		}
+	} @else {
+		@for (bar of geometry().bars; track $index) {
+			<rect
+				class="hub-sparkline__bar"
+				[class.hub-sparkline__bar--last]="bar.last"
+				[attr.x]="bar.x"
+				[attr.y]="bar.y"
+				[attr.width]="bar.width"
+				[attr.height]="bar.height"
+			>
+				@if (bar.title) {
+					<title>{{ bar.title }}</title>
+				}
+			</rect>
+		}
+	}
+</svg>
+
+@if (showChange() && stats(); as stats) {
+	<span class="hub-sparkline__change" aria-hidden="true">
+		<span class="hub-sparkline__arrow">{{ arrow() }}</span>
+		<span class="hub-sparkline__delta">{{ stats.change }}</span>
+	</span>
+}

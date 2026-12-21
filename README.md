@@ -6,7 +6,7 @@
 [![Angular](https://img.shields.io/badge/Angular-21%2B-red.svg)](https://angular.dev)
 [![License](https://img.shields.io/npm/l/ng-hub-ui-metrics.svg)](LICENSE)
 
-Read-only value visualizations for Angular 21+ — a linear **progress** bar, a graded **meter** gauge and a circular **ring** (gauge) — bundled into a single standalone, signal-driven library. Its only runtime dependency is `ng-hub-ui-utils` (a required peer, where the shared accent resolver lives); every colour and dimension is a `--hub-*` CSS custom property derived from the shared design-system tokens.
+Read-only value visualizations for Angular 21+ — a linear **progress** bar, a graded **meter** gauge, a circular **ring** (gauge) and an inline **sparkline** trend — bundled into a single standalone, signal-driven library. Its only runtime dependency is `ng-hub-ui-utils` (a required peer, where the shared accent resolver lives); every colour and dimension is a `--hub-*` CSS custom property derived from the shared design-system tokens.
 
 ## Documentation and Live Examples
 
@@ -76,17 +76,19 @@ npm install ng-hub-ui-metrics ng-hub-ui-utils
 ### 2. Import the standalone components
 
 ```typescript
-import { HubProgressComponent, HubMeterComponent, HubRingComponent } from 'ng-hub-ui-metrics';
+import { HubProgressComponent, HubMeterComponent, HubRingComponent, HubSparklineComponent } from 'ng-hub-ui-metrics';
 
 @Component({
     standalone: true,
-    imports: [HubProgressComponent, HubMeterComponent, HubRingComponent],
+    imports: [HubProgressComponent, HubMeterComponent, HubRingComponent, HubSparklineComponent],
     template: `
         <hub-progress [value]="72" label="Upload" [showValue]="true" color="info" />
 
         <hub-meter [value]="0.82" [low]="0.3" [high]="0.7" [optimum]="0.9" />
 
         <hub-ring [value]="0.86" [thresholds]="{ low: 0.4, high: 0.75 }">Score</hub-ring>
+
+        <hub-sparkline [values]="[120, 132, 128, 150, 171, 165, 190]" showChange label="Visits" />
     `
 })
 export class DashboardComponent {}
@@ -97,8 +99,8 @@ export class DashboardComponent {}
 ## 📦 Description
 
 `ng-hub-ui-metrics` closes a common gap in product dashboards: read-only value
-visualizations that every app otherwise hand-rolls. The three primitives cover
-the recurring shapes — a linear bar, a graded gauge and a circular ring — with a
+visualizations that every app otherwise hand-rolls. The four primitives cover
+the recurring shapes — a linear bar, a graded gauge, a circular ring and an inline trend — with a
 consistent, token-driven look and a correct ARIA contract, so you pay the
 ceremony once.
 
@@ -151,6 +153,28 @@ projected via `<ng-content>`. Host role `meter`.
 | `showValue` | `boolean` | `true` | Render the rounded percentage in the centre. |
 | `label` | `string` | `''` | Accessible label (`aria-label`). Neither the caption nor the percentage can name a `role="meter"`, so set it. |
 
+### `<hub-sparkline>` — inline trend
+
+A short series drawn as an SVG line or bars, with the last value highlighted and,
+optionally, the change against the first one. The chart is hidden from assistive
+technology; the host is a single `role="img"` named by a summary sentence, so the
+trend never depends on colour. The change indicator adds an arrow and an explicit sign.
+
+| Input | Type | Default | Description |
+|---|---|---|---|
+| `values` | `readonly number[]` | `[]` | Series to draw, oldest first. Non-finite entries are ignored. |
+| `labels` | `readonly string[]` | `[]` | Optional caption per value, shown as the native tooltip of each point or bar. |
+| `type` | `'line' \| 'bar'` | `'line'` | Polyline through the values, or one bar per value on a zero baseline. |
+| `showChange` | `boolean` | `false` | Print the change against the first value (arrow, sign and percentage) beside the chart. |
+| `lowerIsBetter` | `boolean` | `false` | Paints a fall with the positive colour and a rise with the negative one (error rate, load time). |
+| `label` | `string` | `''` | What the series measures; prefixed to the spoken summary. |
+| `summaryLabel` | `string` | `'Trend: from {first} to {last}, {change}'` | Spoken sentence; `{first}`, `{last}` and `{change}` are replaced. The library ships no translations: pass your own translated sentence. Numbers are formatted with the application `LOCALE_ID`. |
+
+The change is a percentage of the first value, or the absolute difference when the
+first value is `0`. The direction is published as a host class (`hub-sparkline--up` /
+`--down` / `--flat`) and the semantic reading as `hub-sparkline--positive` /
+`--negative` / `--neutral`.
+
 ---
 
 ## 🎨 Styling
@@ -194,6 +218,21 @@ per-instance `color` input for one-off semantic tints.
 | `--hub-ring-caption-color` | `--hub-sys-text-body` | Centre caption colour. |
 | `--hub-ring-low-color` | `--hub-sys-color-danger` | Stroke below the low threshold. |
 | `--hub-ring-high-color` | `--hub-sys-color-success` | Stroke at/above the high threshold. |
+
+### `hub-sparkline`
+
+| Token | Default | Description |
+|---|---|---|
+| `--hub-sparkline-width` | `6rem` | Chart width. |
+| `--hub-sparkline-height` | `2rem` | Chart height. |
+| `--hub-sparkline-thickness` | `2px` | Line weight; the last-value dot is three times this. |
+| `--hub-sparkline-color` | `--hub-sys-color-primary` | Line colour. |
+| `--hub-sparkline-bar-color` | tint of the line colour | Bars before the last one. |
+| `--hub-sparkline-highlight` | `--hub-sparkline-color` | Last point or last bar. |
+| `--hub-sparkline-positive` | `--hub-sys-color-success` | Change indicator when the move is the good one. |
+| `--hub-sparkline-negative` | `--hub-sys-color-danger` | Change indicator when the move is the bad one. |
+| `--hub-sparkline-flat` | `--hub-sys-text-muted` | Change indicator when first and last are equal. |
+| `--hub-sparkline-change-color` | `--hub-sparkline-flat` | Resolved change colour; the tone class swaps it for the positive or negative one. |
 
 ### One-call Sass theming
 

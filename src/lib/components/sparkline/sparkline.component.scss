@@ -1,0 +1,97 @@
+// ── hub-sparkline — inline trend chart (SVG line or bars) ───────────────────
+//
+// Token contract (declare defaults + consume via var()):
+//   --hub-sparkline-width         Chart width.
+//   --hub-sparkline-height        Chart height.
+//   --hub-sparkline-thickness     Line weight; the last-value dot is three times this.
+//   --hub-sparkline-color         Line colour.
+//   --hub-sparkline-bar-color     Bars before the last one (a soft tint of the line colour).
+//   --hub-sparkline-highlight     Last point or last bar.
+//   --hub-sparkline-positive      Change indicator when the move is the good one.
+//   --hub-sparkline-negative      Change indicator when the move is the bad one.
+//   --hub-sparkline-flat          Change indicator when first and last are equal.
+//   --hub-sparkline-change-color  Resolved change colour, picked by the tone modifier.
+//
+// Declared on `:where(:host)` at zero specificity, like the sibling primitives, so
+// any consumer rule — including `hub-metrics-theme()` — stays ahead of these defaults.
+:where(:host) {
+	--hub-sparkline-width: 6rem;
+	--hub-sparkline-height: 2rem;
+	--hub-sparkline-thickness: 2px;
+	--hub-sparkline-color: var(--hub-sys-color-primary, #0d6efd);
+	--hub-sparkline-bar-color: color-mix(in oklch, var(--hub-sparkline-color) 40%, transparent);
+	--hub-sparkline-highlight: var(--hub-sparkline-color);
+	--hub-sparkline-positive: var(--hub-sys-color-success, #198754);
+	--hub-sparkline-negative: var(--hub-sys-color-danger, #dc3545);
+	--hub-sparkline-flat: var(--hub-sys-text-muted, #6a737b);
+	--hub-sparkline-change-color: var(--hub-sparkline-flat);
+}
+
+:host {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--hub-ref-space-2, 0.5rem);
+}
+
+.hub-sparkline__svg {
+	flex: 0 0 auto;
+	inline-size: var(--hub-sparkline-width);
+	block-size: var(--hub-sparkline-height);
+	overflow: visible;
+}
+
+.hub-sparkline__line {
+	fill: none;
+	stroke: var(--hub-sparkline-color);
+	stroke-width: var(--hub-sparkline-thickness);
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	vector-effect: non-scaling-stroke;
+}
+
+// A zero-length round-capped stroke is a dot whose size does not follow the stretch.
+// Every point is drawn so it can carry a tooltip; only the last one is visible.
+.hub-sparkline__point {
+	fill: none;
+	stroke: transparent;
+	stroke-width: 8px;
+	stroke-linecap: round;
+	vector-effect: non-scaling-stroke;
+}
+
+.hub-sparkline__point--last {
+	stroke: var(--hub-sparkline-highlight);
+	stroke-width: calc(var(--hub-sparkline-thickness) * 3);
+}
+
+.hub-sparkline__bar {
+	fill: var(--hub-sparkline-bar-color);
+}
+
+.hub-sparkline__bar--last {
+	fill: var(--hub-sparkline-highlight);
+}
+
+.hub-sparkline__change {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--hub-ref-space-1, 0.25rem);
+	color: var(--hub-sparkline-change-color);
+	font-size: var(--hub-ref-font-size-sm, 0.875rem);
+	font-weight: var(--hub-ref-font-weight-semibold, 600);
+	font-variant-numeric: tabular-nums;
+}
+
+.hub-sparkline__arrow {
+	font-size: 0.75em;
+}
+
+// ── Tone ────────────────────────────────────────────────────────────────────
+// The modifier classes ride on the host, so they are matched through `:host()`.
+:host(.hub-sparkline--positive) {
+	--hub-sparkline-change-color: var(--hub-sparkline-positive);
+}
+
+:host(.hub-sparkline--negative) {
+	--hub-sparkline-change-color: var(--hub-sparkline-negative);
+}

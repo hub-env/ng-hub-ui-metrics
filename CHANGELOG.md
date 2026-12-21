@@ -1,5 +1,11 @@
 # Changelog
 
+## [22.6.0] - 2026-12-21
+
+### Added
+
+- **`<hub-sparkline>`, a small inline trend chart.** The package drew a value but not how it moved over a few days, so dashboards faked it with a stack of progress bars. The new component takes `values` (and optional `labels`), draws an SVG polyline or one bar per value (`type="line" | "bar"`) with the last value highlighted, and with `showChange` prints the change against the first value as an arrow, a signed percentage (or the absolute difference when the series starts at zero) and a semantic colour; `lowerIsBetter` flips that colour for series where a fall is the good news. The chart is hidden from assistive technology and the host is one `role="img"` named by `summaryLabel`, a sentence with `{first}`, `{last}` and `{change}` placeholders that the consumer passes already translated, so the trend never rests on colour alone. Size and colours come from `--hub-sparkline-*` tokens that fall back to the design-system ones. `HubSparklineType`, `HubSparklineDirection` and `HubSparklineTone` are exported with it.
+
 ## [22.5.3] - 2026-11-04
 
 ### Fixed

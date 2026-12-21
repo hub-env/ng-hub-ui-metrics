@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { HubMeterComponent } from './components/meter/meter.component';
 import { HubProgressComponent } from './components/progress/progress.component';
 import { HubRingComponent } from './components/ring/ring.component';
+import { HubSparklineComponent } from './components/sparkline/sparkline.component';
 
 /** One `selector { … }` rule of the stylesheet as the build injects it into the document. */
 interface StyleRule {
@@ -44,7 +45,8 @@ const isScoped = (selector: string): boolean => selector.includes('_nghost-') ||
 describe.each([
 	['hub-progress', HubProgressComponent as Type<unknown>],
 	['hub-meter', HubMeterComponent as Type<unknown>],
-	['hub-ring', HubRingComponent as Type<unknown>]
+	['hub-ring', HubRingComponent as Type<unknown>],
+	['hub-sparkline', HubSparklineComponent as Type<unknown>]
 ])('%s stylesheet', (prefix, component) => {
 	beforeEach(async () => {
 		await TestBed.configureTestingModule({ imports: [component] }).compileComponents();

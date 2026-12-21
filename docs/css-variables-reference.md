@@ -2,7 +2,7 @@
 
 Complete reference of the CSS custom properties exposed by `ng-hub-ui-metrics`.
 Use these variables to customize the read-only value visualizations (`<hub-progress>`,
-`<hub-meter>`, `<hub-ring>`) without editing component source code.
+`<hub-meter>`, `<hub-ring>`, `<hub-sparkline>`) without editing component source code.
 
 ---
 
@@ -12,6 +12,7 @@ Use these variables to customize the read-only value visualizations (`<hub-progr
 - [Progress (`<hub-progress>`)](#progress-hub-progress)
 - [Meter (`<hub-meter>`)](#meter-hub-meter)
 - [Ring (`<hub-ring>`)](#ring-hub-ring)
+- [Sparkline (`<hub-sparkline>`)](#sparkline-hub-sparkline)
 - [Theming Examples](#theming-examples)
 
 ---
@@ -94,6 +95,28 @@ The band the value falls in (`low` / `optimum` / `high`) picks the matching `-bg
 applied inline per instance **only when set** — leave an input out and the token stays in
 charge. The optional `thresholds` input recolours the indicator through
 `--hub-ring-low-color` / `--hub-ring-high-color`.
+
+## Sparkline (`<hub-sparkline>`)
+
+| Variable | Default |
+| --- | --- |
+| `--hub-sparkline-width` | `6rem` |
+| `--hub-sparkline-height` | `2rem` |
+| `--hub-sparkline-thickness` | `2px` |
+| `--hub-sparkline-color` | `var(--hub-sys-color-primary, #0d6efd)` |
+| `--hub-sparkline-bar-color` | `color-mix(in oklch, var(--hub-sparkline-color) 40%, transparent)` |
+| `--hub-sparkline-highlight` | `var(--hub-sparkline-color)` |
+| `--hub-sparkline-positive` | `var(--hub-sys-color-success, #198754)` |
+| `--hub-sparkline-negative` | `var(--hub-sys-color-danger, #dc3545)` |
+| `--hub-sparkline-flat` | `var(--hub-sys-text-muted, #6a737b)` |
+| `--hub-sparkline-change-color` | `var(--hub-sparkline-flat)` |
+
+The last point (line) or last bar (bar) takes `--hub-sparkline-highlight`; the other bars
+take `--hub-sparkline-bar-color`. The change indicator reads `--hub-sparkline-change-color`,
+which the `hub-sparkline--positive` / `--negative` host classes point at
+`--hub-sparkline-positive` / `--hub-sparkline-negative`. The `hub-metrics-theme()` mixin does
+not touch the sparkline; set these tokens on the element or on a wrapper that targets
+`:where(.hub-sparkline)`.
 
 ---
 
