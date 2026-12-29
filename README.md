@@ -1,3 +1,6 @@
+> [!IMPORTANT]
+> **This repository has moved.** The code of `ng-hub-ui-metrics` lives in [`hub-ui`](https://github.com/hub-env/hub-ui/tree/main/projects/metrics), with the other Hub UI packages. Issues and pull requests go there. The npm package is the same.
+
 # ng-hub-ui-metrics
 
 [Español](./README.es.md) | **English**
